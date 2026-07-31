@@ -1,0 +1,9 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test-secret-key-for-jest-only';
+process.env.JWT_EXPIRES_IN = '1h';
+process.env.DEMO_USERNAME = 'admin';
+process.env.DEMO_PASSWORD = 'admin123';
+process.env.EARTHQUAKES_TABLE = 'Earthquakes-test';
+process.env.REQUEST_LOGS_TABLE = 'RequestLogs-test';
+process.env.AWS_REGION = 'us-east-1';
+process.env.RATE_LIMIT_MAX = '1000'; // avoid 429s tripping up integration tests
