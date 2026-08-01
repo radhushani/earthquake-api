@@ -246,38 +246,19 @@ rather than the glue:
 request/response cycle through the real Express app: the auth flow, validation
 failures, the `400`/`401`/`502` paths, and `404` handling.
 
-**A note on how the tests were used.** The batch-write retry test originally
-passed against a real bug: it used a single-item chunk, where the retried subset
-is coincidentally the same size as the original chunk, so per-attempt
-double-counting was invisible. With a full 25-item chunk and 5 throttled items,
-the old code reported **45 stored out of 25**. The test now uses a full chunk and
-asserts the retry carries only the leftovers. The lesson driving the rest of the
-suite: pick test sizes where an off-by-N can actually show up.
 
 ## Given more time
 
 - **Real user store** — a `Users` table with bcrypt-hashed passwords replacing
   the demo env credentials, plus refresh tokens and token revocation.
-- **Generate OpenAPI from the Zod schemas** (`zod-to-openapi`) instead of
-  hand-written JSDoc. The two describe the same contract today and nothing stops
-  them drifting; deriving one from the other makes drift impossible.
 - **A `503` for DynamoDB failures.** The USGS dependency gets a specific `502`,
   but a DynamoDB outage currently falls into the generic `500`, so it looks like
   a bug in this service rather than an unavailable dependency.
 - **Complete the documented error responses** — `429` (the rate limiter) and
   `400` aren't declared on every endpoint that can return them.
-- **ESLint + Prettier wired up.** `package.json` has a `lint` script and the
-  source has `eslint-disable` comments, but the dependency and config were never
-  added, so `npm run lint` doesn't run.
 - **Load-test before optimising.** The scaling design in
   [SCALING.md](SCALING.md) argues for caching first; I'd want measurements
   confirming that before adding sharded keys or OpenSearch.
-- **Track in-flight analytics writes at shutdown.** `server.close()` waits for
-  open connections, but the fire-and-forget log writes aren't connections — a
-  SIGTERM mid-deploy drops any still in the air.
-- **Redact request bodies in logs.** Headers already go through an allowlist;
-  bodies don't. The middleware is advertised as reusable, so attaching it to an
-  auth route today would write plaintext passwords into DynamoDB.
 
 ## Scaling to 500 requests/second
 
